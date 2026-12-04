@@ -57,6 +57,22 @@ class Drive{
     float theta_kd;
     float theta_starti;
 
+    float cascade_max_volt;
+    float cascade_min_volt;
+
+    float cascade_kp;
+    float cascade_ki;
+    float cascade_kd;
+    float cascade_starti;
+    float cascade_settle_error;
+   
+
+    float toggle_kp;
+    float toggle_ki;
+    float toggle_kd;
+    float toggle_starti;
+    float toggle_settle_error;
+
     float boomerang_lead;
     float boomerang_setback;
 
@@ -68,15 +84,15 @@ class Drive{
     void drive_with_volt(float leftvolt, float rightvolt);
     
     float get_absolute_theta();
-
     float get_left_pos_in();
-
     float get_right_pos_in();
 
     void set_turn_constants(float turn_max_volt, float turn_kp, float turn_ki, float turn_kd, float turn_starti); 
     void set_drive_constants(float drive_max_volt, float drive_kp, float drive_ki, float drive_kd, float drive_starti);
     void set_theta_constants(float theta_max_volt, float theta_kp, float theta_ki, float theta_kd, float theta_starti);
-   
+    void set_cascade_constants(float cascade_kp, float cascade_ki, float cascade_kd, float cascade_starti, float cascade_settle_error);
+    void set_toggle_constants(float toggle_kp, float toggle_ki, float toggle_kd, float toggle_starti, float toggle_settle_error);
+
     void set_turn_exit_conditions(float turn_little_settle_error, float turn_little_settle_time, float turn_large_settle_error, float turn_large_settle_time, float turn_timeout);
     void set_drive_exit_conditions(float drive_little_settle_error, float drive_little_settle_time, float drive_large_settle_error, float drive_large_settle_time, float drive_timeout);
     
@@ -90,6 +106,15 @@ class Drive{
     void drive_dist(float distance, float theta, float drive_max_volt, float theta_max_volt);
     void drive_dist(float distance, float theta, float drive_max_volt, float theta_max_volt, float drive_little_settle_error, float drive_little_settle_time, float drive_large_settle_error, float drive_large_settle_time, float drive_timeout, 
                         float drive_kp, float drive_ki, float drive_kd, float drive_starti, float theta_kp, float theta_ki, float theta_kd, float theta_starti);
+
+
+    void cascade_pos(float position);
+    void cascade_pos(float position, float cascade_kp, float cascade_ki, float cascade_kd, float cascade_starti, float cascade_settle_error);
+
+    void toggle_pos(float target);
+    void toggle_pos(float target, float toggle_kp, float toggle_ki, float toggle_kd, float toggle_starti, float toggle_settle_error);
+   
+
 
 class Odom odom;
   float get_ForwardTracker_position();
@@ -105,17 +130,14 @@ class Odom odom;
   void drive_stop(vex::brakeType mode);
 
   void drive_to_point(float X_position, float Y_position);
-  void drive_to_point(float X_position, float Y_position, float drive_min_volt, float drive_max_volt, float heading_max_volt);
   void drive_to_point(float X_position, float Y_position, float drive_min_volt, float drive_max_volt, float heading_max_volt, float drive_little_settle_error, float drive_little_settle_time, float drive_large_settle_error, float drive_large_settle_time, float drive_timeout, float drive_kp, float drive_ki, float drive_kd, float drive_starti, float heading_kp, float heading_ki, float heading_kd, float heading_starti);
   
   void drive_to_pose(float X_position, float Y_position, float theta);
   void drive_to_pose(float X_position, float Y_position, float theta, float lead, float setback, float drive_min_volt);
-  void drive_to_pose(float X_position, float Y_position, float theta, float lead, float setback, float drive_min_volt, float drive_max_volt, float heading_max_volt);
   void drive_to_pose(float X_position, float Y_position, float theta, float lead, float setback, float drive_min_volt, float drive_max_volt, float heading_max_volt, float drive_little_settle_error, float drive_little_settle_time, float drive_large_settle_error, float drive_large_settle_time,  float drive_timeout, float drive_kp, float drive_ki, float drive_kd, float drive_starti, float heading_kp, float heading_ki, float heading_kd, float heading_starti);
   
   void turn_to_point(float X_position, float Y_position);
   void turn_to_point(float X_position, float Y_position, float extra_theta_deg);
-  void turn_to_point(float X_position, float Y_position, float extra_theta_deg, float turn_max_volt, float turn_little_settle_error, float turn_little_settle_time, float turn_large_settle_error, float turn_large_settle_time, float turn_timeout);
   void turn_to_point(float X_position, float Y_position, float extra_theta_deg, float turn_max_volt, float turn_little_settle_error, float turn_little_settle_time, float turn_large_settle_error, float turn_large_settle_time, float turn_timeout, float turn_kp, float turn_ki, float turn_kd, float turn_starti);
   
   void follow_path(float X_postion, float Y_position, float theta);
@@ -123,5 +145,6 @@ class Odom odom;
 
     void arcade_split();
     void arcade_single();
-   
+
+    
 };

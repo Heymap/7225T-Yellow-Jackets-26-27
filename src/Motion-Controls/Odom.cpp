@@ -61,7 +61,7 @@ void Odom::update_position(float fwd_tracking_pos, float side_tracking_pos, floa
   this->side_tracking_pos = side_tracking_pos;
   float orientation_rad = to_rad(orientation_deg);
   float prev_orientation_rad = to_rad(this->orientation_deg);
-  float dtheta = orientation_rad-prev_orientation_rad;
+  float dtheta = to_rad(from_neg_180_to_180(orientation_deg - this->orientation_deg));
   this->orientation_deg=orientation_deg;
 
   float local_dx;

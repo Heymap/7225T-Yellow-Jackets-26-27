@@ -39,11 +39,16 @@ float clamp(float value, float min, float max){
 }
 
 float clamp_min_volt(float value, float min){
-    if(value < min) return min;
-    return(value);
+  if(value < 0 && value > -min){
+      return -min;
+  }
+  if(value > 0 && value < min){
+    return min;
+  }
+  return value;
 }
 
-float left_voltage_scaling(float drive_output, float theta_output){
+float left_volt_scaling(float drive_output, float theta_output){
   float ratio = fmax(fabs(drive_output+theta_output), fabs(drive_output-theta_output))/12.0;
   if (ratio > 1) {
     return (drive_output+theta_output)/ratio;
@@ -51,12 +56,12 @@ float left_voltage_scaling(float drive_output, float theta_output){
   return drive_output+theta_output;
 }
 
-float right_voltage_scaling(float drive_output, float theta_output){
+float right_volt_scaling(float drive_output, float theta_output){
   float ratio = fmax(fabs(drive_output+theta_output), fabs(drive_output-theta_output))/12.0;
   if (ratio > 1) {
-    return (drive_output+theta_output)/ratio;
+    return (drive_output-theta_output)/ratio;
   }
-  return drive_output+theta_output;
+  return drive_output-theta_output;
 }
 
 float deadband(float value, float width){
@@ -73,7 +78,7 @@ float to_rad(float angle_deg){
 }
 
 float to_deg(float angle_rad){
-  return(angle_rad*180*M_PI);
+  return(angle_rad*(180/M_PI));
 }
 
 bool is_line_settled(float des_X, float des_Y, float des_angle_deg, float cur_X, float cur_Y){

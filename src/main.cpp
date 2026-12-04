@@ -1,50 +1,34 @@
 #include "vex.h"
 
-// ---- START VEXCODE CONFIGURED DEVICES ----
-// Robot Configuration:
-// [Name]               [Type]        [Port(s)]
-// Controller1          controller                    
-// FL                   motor         15              
-// BL                   motor         11              
-// FR                   motor         16              
-// BR                   motor         20              
-// IMU                  inertial      19              
-// Odom                 rotation      13              
-// Left_Lift            motor         4               
-// Right_Lift           motor         7               
-// MR                   motor         5               
-// ML                   motor         2               
-// ---- END VEXCODE CONFIGURED DEVICES ----
-
 using namespace vex;
 
 // A global instance of competition
 competition Competition;
 
-// define your global instances of motors and other devices here
+//Define your global instances of motors and other devices here
 Drive chassis(
 
 //Left Motors:
-motor_group(FL,ML, BL),
+motor_group(LTop, LBottom),
 
 //Right Motors:
-motor_group(FR,MR, BR),
+motor_group(RTop, RBottom),
 
 //IMU Port
-PORT15,
+PORT1,
 
 //DT Wheel Diameter
-3.25,
+2.75,
 
 //DT Gear Ratio
-0.75,
+0.60,
 
 //IMU Scale; Tracks the heading more accurate
 //Spin CW, then input the heading below
-360,
+363,
 
 //Vertical Odom Pod Port
-PORT2,
+PORT16,
 
 //Vert. Odom Wheel Diameter
 2.75,
@@ -67,7 +51,6 @@ extern int auton_menu();
 void pre_auton(void) {
   // Initializing Robot Configuration. DO NOT REMOVE!
   vexcodeInit();
-  while(IMU.isCalibrating() == true);
   default_constants();
   auton_menu();
 }
@@ -76,24 +59,113 @@ void autonomous(void) {
   auton_started = true;
     switch(current_auton){
       case 0:
-
-        turn_test();
-        //drive_test();
+      Solo_Near();
+      //turn_test();
         break;
       case 1:
-        
+      Right();
         break;
+      case 2:
+      Skills();
+        break;
+      case 3:
+      //Right();
+        break;
+      case 4:
+      //Right();
+        break;
+      case 5:
+      //Right();
+        break;
+      case 6:
+      //Right();
+        break;
+      case 7:
+      //Right();
+        break;  
     }
 }
 
 
-void usercontrol(void) {
-  // User control code here, inside the loop
+
+
+int Matchloading_Macro() {
+
+  bool prev_left_state = false;
+  bool prev_down_state = false;
+  int height_index = 0;
+  const double stack_height[] = {100, 250, 400};
+  const double stack_count = sizeof(stack_height) / sizeof(stack_height[0]);
+
   while (1) {
 
-    if(Controller1.ButtonL1.pressing()) Left_Lift.spin(fwd, 12, volt), Right_Lift.spin(fwd, 11.5, volt);
-    else if(Controller1.ButtonL2.pressing()) Left_Lift.spin(fwd, -8, volt), Right_Lift.spin(fwd, -8.5, volt);
-    else Left_Lift.stop(hold), Right_Lift.stop(hold);
+      if (Controller1.ButtonLeft.pressing() && !prev_left_state) {
+        Holder.spin(fwd, 12, volt);
+        waitUntil(Holder.efficiency() >= 20);
+        Holder.stop();
+        chassis.cascade_pos(stack_height[height_index]);
+
+        if (height_index < stack_count - 1) height_index++;
+      }
+
+      else if (Controller1.ButtonDown.pressing() && !prev_down_state) {
+        Holder.spin(reverse, 12, volt);
+        wait(200, msec);
+        Holder.stop();
+        chassis.cascade_pos(0);
+      }
+
+      prev_left_state = Controller1.ButtonLeft.pressing();
+      prev_down_state = Controller1.ButtonDown.pressing();
+      wait(50, msec);
+  }
+
+    return 0;
+}
+
+
+bool wrist_toggle;
+bool cascade_loading;
+vex::color allianceColor = vex::red;
+vex::color opponentColor = vex::blue;
+//int current_color = ToggleSensor.color();
+
+
+///YELLOW RESULTS IN NO MOVEMEBNT, BLUE RESULTS IN MOVEMENT///////////////////////////////
+//////////////////////////////////////////////////////////////////////
+////////////////////////////////////////////////////////
+////////////////////////////////////////////////////////
+int Toggle_Macro(){
+  while(1){
+     ToggleSensor.setLightPower(100, pct);
+    while(Controller1.ButtonY.pressing() && ToggleSensor.isNearObject() == true){
+      if(ToggleSensor.color() == vex::yellow)  chassis.toggle_pos(240); //Toggle.spinFor(fwd, 250, deg);
+      else if(ToggleSensor.color() == vex::blue) chassis.toggle_pos(120); //Toggle.spinFor(fwd, 125, deg);
+    }
+    while(Controller1.ButtonB.pressing() && ToggleSensor.isNearObject() == true){
+      if(ToggleSensor.color() == vex::yellow) chassis.toggle_pos(120); //Toggle.spinFor(fwd, 125, deg); 
+      else if(ToggleSensor.color() == vex::blue) chassis.toggle_pos(240); //Toggle.spinFor(fwd, 250, deg); 
+    }
+    Toggle.stop(brake);
+  }
+  return 0;
+}
+
+void usercontrol(void) {
+  task task1(Toggle_Macro);
+  task task2(Matchloading_Macro);
+  
+  while (1) {
+
+    if (Controller1.ButtonR1.pressing()) Holder.spin(fwd, 12, volt);
+    else if (Controller1.ButtonR2.pressing()) Holder.spin(fwd, -12, volt);
+    else Holder.stop(coast);
+
+    if(Controller1.ButtonL1.pressing()) Cascade.spin(fwd, 12, volt);
+    else if(Controller1.ButtonL2.pressing()) Cascade.spin(fwd, -6, volt);
+    else Cascade.stop(hold);
+   
+
     chassis.turn_importance = 1.25;
     chassis.arcade_split();
     wait(20, msec); // Sleep the task for a short amount of time to

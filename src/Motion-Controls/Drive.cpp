@@ -27,7 +27,7 @@ void Drive::drive_stop(vex::brakeType mode){
 }
 
 float Drive::get_absolute_theta(){
-  return(from_0_to_360(Gyro.rotation(deg)) * 360 / imu_scale);
+  return(from_0_to_360(Gyro.rotation(deg) * 360 / imu_scale));
 }
 
 float Drive::get_left_pos_in(){
@@ -63,6 +63,22 @@ void Drive::set_theta_constants(float theta_max_volt, float theta_kp, float thet
   this->theta_starti = theta_starti;
 }
 
+void Drive::set_cascade_constants(float cascade_kp, float cascade_ki, float cascade_kd, float cascade_starti, float cascade_settle_error){
+  this->cascade_kp = cascade_kp;
+  this->cascade_ki = cascade_ki;
+  this->cascade_kd = cascade_kd;
+  this->cascade_starti = cascade_starti;
+  this->cascade_settle_error = cascade_settle_error;
+}
+
+void Drive::set_toggle_constants(float toggle_kp, float toggle_ki, float toggle_kd, float toggle_starti, float toggle_settle_error){
+  this->toggle_kp = toggle_kp;
+  this->toggle_ki = toggle_ki;
+  this->toggle_kd = toggle_kd;
+  this->toggle_starti = toggle_starti;
+  this->toggle_settle_error = toggle_settle_error;
+}
+
 void Drive::set_turn_exit_conditions(float turn_little_settle_error, float turn_little_settle_time, float turn_large_settle_error, float turn_large_settle_time, float turn_timeout){
   this->turn_little_settle_error = turn_little_settle_error;
   this->turn_little_settle_time = turn_little_settle_time;
@@ -79,6 +95,7 @@ void Drive::set_drive_exit_conditions(float drive_little_settle_error, float dri
   this->drive_timeout = drive_timeout;
 }
 
+
 void Drive::turn(float theta){
   turn(theta, turn_max_volt, turn_little_settle_error, turn_little_settle_time, turn_large_settle_error, turn_large_settle_time, turn_timeout, turn_kp, turn_ki, turn_kd, turn_starti);
 }
@@ -94,8 +111,9 @@ void Drive::turn(float theta, float turn_max_volt, float turn_little_settle_erro
     double output = turnPID.compute(error);
     output = clamp(output, -turn_max_volt, turn_max_volt);
     drive_with_volt(output, -output);
+    wait(5, msec);
   }
-  
+  drive_with_volt(0, 0);
 }
 
 
@@ -112,7 +130,7 @@ void Drive::drive_dist(float distance, float theta, float drive_max_volt, float 
 void Drive::drive_dist(float distance, float theta, float drive_max_volt, float theta_max_volt, float drive_little_settle_error, float drive_little_settle_time, float drive_large_settle_error, float drive_large_settle_time, float drive_timeout, 
                        float drive_kp, float drive_ki, float drive_kd, float drive_starti, float theta_kp, float theta_ki, float theta_kd, float theta_starti){
   
-  PID drivePID(distance, drive_kp, drive_ki, drive_kd, drive_starti, drive_little_settle_error, drive_little_settle_time, drive_large_settle_error, drive_large_settle_error, drive_timeout);
+  PID drivePID(distance, drive_kp, drive_ki, drive_kd, drive_starti, drive_little_settle_error, drive_little_settle_time, drive_large_settle_error, drive_large_settle_time, drive_timeout);
   PID thetaPID(from_neg_180_to_180(theta - get_absolute_theta()),  theta_kp, theta_ki, theta_kd, theta_starti);
   float start_avg_pos = (get_left_pos_in() + get_right_pos_in()) / 2;
   float avg_pos = start_avg_pos;
@@ -128,8 +146,50 @@ void Drive::drive_dist(float distance, float theta, float drive_max_volt, float 
     drive_output = clamp(drive_output, -drive_max_volt, drive_max_volt);
     theta_output = clamp(theta_output, -theta_max_volt, theta_max_volt);
       drive_with_volt(drive_output + theta_output, drive_output - theta_output);
+      wait(5, msec);
   }
+  drive_with_volt(0, 0);
 }
+
+void Drive::cascade_pos(float position){
+  cascade_pos(position, cascade_kp, cascade_ki, cascade_kd, cascade_starti, cascade_settle_error);
+}
+
+void Drive::cascade_pos(float position, float cascade_kp, float cascade_ki, float cascade_kd, float cascade_starti, float cascade_settle_error){
+  PID cascadePID(position, cascade_kp, cascade_ki, cascade_kd, cascade_starti);
+  while(1){
+    float error = position - Lift_Rot.position(deg);
+    if(fabs(error) < cascade_settle_error) break;
+    float output = cascadePID.compute(error);
+    output = clamp(output, -cascade_max_volt, cascade_max_volt);
+    Cascade.spin(fwd, output, volt);
+    wait(10, msec);
+  }
+  Cascade.stop(hold);
+}
+
+
+
+void Drive::toggle_pos(float target){
+  toggle_pos(target, toggle_kp, toggle_ki, toggle_kd, toggle_starti, toggle_settle_error);
+}
+
+
+void Drive::toggle_pos(float target, float toggle_kp, float toggle_ki, float toggle_kd, float toggle_starti, float toggle_settle_error){
+    target = target + Toggle_Rot.position(deg);
+    PID togglePID(target, toggle_kp, toggle_ki, toggle_kd, toggle_starti);
+
+    while(1){
+        float error = target - Toggle_Rot.position(deg);
+        if (fabs(error) < toggle_settle_error) break;
+        float output = togglePID.compute(error);
+        output = clamp(output, -12, 12);
+        Toggle.spin(fwd, output, volt);
+        wait(10, msec);
+    }
+    Toggle.stop(hold);
+}
+
 
 
 /**
@@ -154,6 +214,14 @@ void Drive::position_track(){
 
 void Drive::set_theta(float orientation_deg){
   Gyro.setRotation(orientation_deg*imu_scale/360.0, deg);
+}
+
+float Drive::get_ForwardTracker_position(){
+return(Rot_Vert_Tracker.position(deg)*Vert_Tracker_in_to_deg);
+}
+
+float Drive::get_SidewaysTracker_position(){
+return(0);
 }
 
 /**
@@ -190,6 +258,7 @@ float Drive::get_X_position(){
 
 float Drive::get_Y_position(){
   return(odom.Y_position);
+  Odom.setPosition(90, deg);
 }
 
 /**
@@ -205,10 +274,6 @@ float Drive::get_Y_position(){
  */
 
 void Drive::drive_to_point(float X_position, float Y_position){
-  drive_to_point(X_position, Y_position, drive_min_volt, drive_max_volt, theta_max_volt, drive_little_settle_error, drive_little_settle_time, drive_large_settle_error, drive_large_settle_time, drive_timeout, drive_kp, drive_ki, drive_kd, drive_starti, theta_kp, theta_ki, theta_kd, theta_starti);
-}
-
-void Drive::drive_to_point(float X_position, float Y_position, float drive_min_volt, float drive_max_volt, float theta_max_volt){
   drive_to_point(X_position, Y_position, drive_min_volt, drive_max_volt, theta_max_volt, drive_little_settle_error, drive_little_settle_time, drive_large_settle_error, drive_large_settle_time, drive_timeout, drive_kp, drive_ki, drive_kd, drive_starti, theta_kp, theta_ki, theta_kd, theta_starti);
 }
 
@@ -229,10 +294,10 @@ void Drive::drive_to_point(float X_position, float Y_position, float drive_min_v
 
     float theta_scale_factor = cos(to_rad(theta_error));
     drive_output*=theta_scale_factor;
-    theta_error = from_neg_180_to_180(theta_error);
+    theta_error = from_neg_90_to_90(theta_error);
     float theta_output = thetaPID.compute(theta_error);
     
-    if (drive_error < drive_large_settle_error) { theta_output = 0; }
+    if (drive_error < drive_little_settle_error) {theta_output = 0;}
 
     drive_output = clamp(drive_output, -fabs(theta_scale_factor)*drive_max_volt, fabs(theta_scale_factor)*drive_max_volt);
     theta_output = clamp(theta_output, -theta_max_volt, theta_max_volt);
@@ -242,6 +307,7 @@ void Drive::drive_to_point(float X_position, float Y_position, float drive_min_v
     drive_with_volt(left_volt_scaling(drive_output, theta_output), right_volt_scaling(drive_output, theta_output));
     task::sleep(10);
   }
+  drive_with_volt(0, 0);
 }
 
 /**
@@ -268,10 +334,6 @@ void Drive::drive_to_pose(float X_position, float Y_position, float angle){
 }
 
 void Drive::drive_to_pose(float X_position, float Y_position, float angle, float lead, float setback, float drive_min_volt){
-  drive_to_pose(X_position, Y_position, angle, lead, setback, drive_min_volt, drive_max_volt, theta_max_volt, drive_little_settle_error, drive_little_settle_time, drive_large_settle_error, drive_large_settle_time, drive_timeout, drive_kp, drive_ki, drive_kd, drive_starti, theta_kp, theta_ki, theta_kd, theta_starti);
-}
-
-void Drive::drive_to_pose(float X_position, float Y_position, float angle, float lead, float setback, float drive_min_volt, float drive_max_volt, float theta_max_volt){
   drive_to_pose(X_position, Y_position, angle, lead, setback, drive_min_volt, drive_max_volt, theta_max_volt, drive_little_settle_error, drive_little_settle_time, drive_large_settle_error, drive_large_settle_time, drive_timeout, drive_kp, drive_ki, drive_kd, drive_starti, theta_kp, theta_ki, theta_kd, theta_starti);
 }
 
@@ -322,6 +384,7 @@ void Drive::drive_to_pose(float X_position, float Y_position, float angle, float
     drive_with_volt(left_volt_scaling(drive_output, theta_output), right_volt_scaling(drive_output, theta_output));
     task::sleep(10);
   }
+  drive_with_volt(0, 0);
 }
 
 /**
@@ -344,10 +407,6 @@ void Drive::turn_to_point(float X_position, float Y_position, float extra_angle_
   turn_to_point(X_position, Y_position, extra_angle_deg, turn_max_volt, turn_little_settle_error, turn_little_settle_time, turn_large_settle_error, turn_large_settle_time, turn_timeout, turn_kp, turn_ki, turn_kd, turn_starti);
 }
 
-void Drive::turn_to_point(float X_position, float Y_position, float extra_angle_deg, float turn_max_volt, float turn_little_settle_error, float turn_little_settle_time, float turn_large_settle_error, float turn_large_settle_time, float turn_timeout){
-  turn_to_point(X_position, Y_position, extra_angle_deg, turn_max_volt, turn_little_settle_error, turn_little_settle_time, turn_large_settle_error, turn_large_settle_time, turn_timeout, turn_kp, turn_ki, turn_kd, turn_starti);
-}
-
 void Drive::turn_to_point(float X_position, float Y_position, float extra_angle_deg, float turn_max_volt, float turn_little_settle_error, float turn_little_settle_time, float turn_large_settle_error, float turn_large_settle_time, float turn_timeout, float turn_kp, float turn_ki, float turn_kd, float turn_starti){
   PID turnPID(from_neg_180_to_180(to_deg(atan2(X_position-get_X_position(),Y_position-get_Y_position())) - get_absolute_theta()), turn_kp, turn_ki, turn_kd, turn_starti, turn_little_settle_error, turn_little_settle_time, turn_large_settle_error, turn_large_settle_time, turn_timeout);
   while(turnPID.is_settled() == false){
@@ -357,6 +416,7 @@ void Drive::turn_to_point(float X_position, float Y_position, float extra_angle_
     drive_with_volt(output, -output);
     task::sleep(10);
   }
+  drive_with_volt(0, 0);
 }
 
 
@@ -374,4 +434,9 @@ void Drive::arcade_single(){
 
     DriveL.spin(fwd, to_volt(throttle + turn), volt);
     DriveR.spin(fwd, to_volt(throttle - turn), volt);
+}
+
+int Drive::position_track_task(){
+  chassis.position_track();
+  return(0);
 }

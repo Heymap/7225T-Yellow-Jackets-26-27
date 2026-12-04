@@ -36,8 +36,7 @@ extern bool auton_started;
 
 
 int auton_menu(){
-  while (1){
-    //while (main_menu){
+  //while (main_menu){
     Brain.Screen.setPenColor(white);
     //Draws a line at the top of screen
     Brain.Screen.drawLine(0, 0, 480, 0);
@@ -52,8 +51,17 @@ int auton_menu(){
     Brain.Screen.setPenColor(white);
     //Draws a line to seperate the top buttons and the info section
     Brain.Screen.drawLine(0, above_info, 480, above_info);
-  
-    //Prints all the info around the middle
+
+
+    //Draws a line to seperate the info from the others section
+    Brain.Screen.drawLine(0, below_info, 480, below_info);
+
+    Brain.Screen.setPenColor(red);
+    Brain.Screen.printAt(100, second_yhalf, "Skills");
+    Brain.Screen.printAt(340, second_yhalf, "ELIMS");
+ 
+    while (1){
+      //Prints all the info around the middle
     Brain.Screen.setPenColor(white);
     Brain.Screen.printAt(2, middle_info, "Battery =");
     Brain.Screen.printAt(100, middle_info, "%d", Brain.Battery.capacity());
@@ -63,18 +71,9 @@ int auton_menu(){
     Brain.Screen.printAt(half_xscreen, middle_info, "Auto =");
       Brain.Screen.printAt(half_xscreen + 80, middle_info, "%d", current_auton);
     Brain.Screen.printAt(half_xscreen, middle_info + 20, "X:");
-      Brain.Screen.printAt(half_xscreen + 20, middle_info + 20, "3");
+      Brain.Screen.printAt(half_xscreen + 20, middle_info + 20, "%f", chassis.get_ForwardTracker_position());
     Brain.Screen.printAt(half_xscreen + 80, middle_info + 20, "Y:");
       Brain.Screen.printAt(half_xscreen + 100, middle_info + 20, "3");
-
-
-    //Draws a line to seperate the info from the others section
-    Brain.Screen.drawLine(0, below_info, 480, below_info);
-
-    Brain.Screen.setPenColor(red);
-    Brain.Screen.printAt(100, second_yhalf, "Skills");
-    Brain.Screen.printAt(340, second_yhalf, "ELIMS");
-    
 
       if(current_auton == 3 || (Brain.Screen.xPosition() > half_xscreen &&
       Brain.Screen.yPosition() > below_info)){
@@ -133,7 +132,7 @@ int auton_menu(){
 
     }
 
-    wait(30, msec);
+    wait(50, msec);
   }
   return current_auton;
 }
