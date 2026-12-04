@@ -6,20 +6,22 @@ void Solo_Near(){
   chassis.set_coordinates(0, 0, 135);
 
 
-  Cascade.setVelocity(60, velocityUnits::pct);
-  Cascade.spinFor(fwd, 275, deg, false);
-  chassis.drive_to_point(-7.5, 7.5);
+  Cascade.setVelocity(100, velocityUnits::pct);
+  Cascade.spinFor(fwd, 300, deg, false);
+  chassis.drive_to_point(-6.75, 6.75);
   wait(200, msec);
-  Cascade.spinFor(fwd, -225, deg, false);
+  Cascade.spinFor(fwd, -250, deg, false);
   wait(500, msec);
   Holder.spin(fwd, -12, volt);
-  chassis.drive_to_pose(-3, -6, 0);
+  chassis.drive_to_pose(-4, -2.5, 180);
+  Cascade.spinFor(fwd, -50, deg, false);
+  //chassis.set_coordinates(0, 0, 180);
   Holder.spin(fwd, 12, volt);
-  //chassis.drive_to_pose(7.5, 10, -130);
+  chassis.turn_to_point(-7, -7.5);
+  chassis.drive_to_point(7, 7.5);
   
-
-  //chassis.drive_to_pose()
-  chassis.drive_stop(brake);
+  
+  chassis.drive_stop(coast);
 }
 
 
