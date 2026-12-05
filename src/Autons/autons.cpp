@@ -25,16 +25,6 @@ void Solo_Near(){
 }
 
 
-void Righttoggle(){
-  while(IMU.isCalibrating() == true);
-  chassis.drive_dist(-15);
-  chassis.drive_dist(15);
-  chassis.drive_dist(-15);
-  chassis.drive_dist(15);
-  chassis.drive_dist(-10);
-  chassis.drive_stop(coast);
-}
-
 void Left_Optimized(){
   //INITIAL CODE//
   
@@ -166,26 +156,6 @@ void Left_Optimized(){
 
   chassis.drive_dist(20);
   chassis.drive_stop(coast);
-}
-void Left_Roller(){
-  while(IMU.isCalibrating() == true);
-  //chassis.set_theta(180);
-  Cascade.setVelocity(100, velocityUnits::pct);
-  Cascade.spinFor(fwd, -150, deg, false);
-  chassis.drive_dist(10);
-  Holder.spin(fwd, -12, volt);
-  chassis.drive_dist(-10);
-  wait(180, msec);
-  chassis.drive_dist(26, 30);
-
-  Holder.spin(fwd, 12, volt);
-  //Intake.spin(fwd, 12, volt);
-  chassis.turn(-40);
-  Cascade.spinFor(fwd, -100, deg, false);
-  chassis.drive_dist(-9.5);
-  wait(500, msec);
-
-  chassis.drive_stop(brake);
 }
 void Left_Solo(){
   //INITIAL CODE//
@@ -441,28 +411,7 @@ void Skills(){
   chassis.drive_dist(20);
   chassis.drive_stop(coast);
 }
-void QR_Left(){
-  
-  /*
-  chassis.drive_timeout = 3000;
-  //Cascade.spinFor(fwd, 200, deg, 100, velocityUnits::pct, false);
-  chassis.drive_dist(-3, -10, 3, 12);
-  Wrist.spinFor(fwd, -180, deg);
-  Cascade.spinFor(fwd, 200, deg, 100, velocityUnits::pct, false);
-  wait(2, sec);
-  Cascade.spinFor(fwd, -1000, deg, 100, velocityUnits::pct, false);
-  chassis.turn(-45);
-  chassis.drive_dist(12);
-  chassis.turn(-90);
-  chassis.drive_dist(-7);
-  Holder.spin(fwd, -12, volt);
-  wait(500, msec);
-  chassis.drive_dist(13, 180);
-  chassis.drive_dist(-4);
-  chassis.drive_dist(4);
-    chassis.drive_stop(brake);
-  */
-}
+
 void Right(){
   //Initial Code
   while(IMU.isCalibrating() == true);

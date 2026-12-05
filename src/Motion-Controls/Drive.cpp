@@ -348,7 +348,7 @@ void Drive::drive_to_pose(float X_position, float Y_position, float angle, float
   bool prev_center_line_side = center_line_side;
   while(!drivePID.is_settled()){
     line_settled = is_line_settled(X_position, Y_position, angle, get_X_position(), get_Y_position());
-    if(line_settled && !prev_line_settled){ break; }
+    //if(line_settled && !prev_line_settled){ break; }
     prev_line_settled = line_settled;
 
     center_line_side = is_line_settled(X_position, Y_position, angle+90, get_X_position(), get_Y_position());
@@ -362,7 +362,7 @@ void Drive::drive_to_pose(float X_position, float Y_position, float angle, float
     float carrot_Y = Y_position - cos(to_rad(angle)) * (lead * target_distance + setback);
 
     float drive_error = hypot(carrot_X-get_X_position(),carrot_Y-get_Y_position());
-    float theta_error = from_neg_180_to_180(to_deg(atan2(carrot_X-get_X_position(),carrot_Y-get_Y_position()))-get_absolute_theta());
+    float theta_error = from_neg_180_to_180(to_deg(atan2(carrot_X - get_X_position() ,carrot_Y - get_Y_position())) - get_absolute_theta());
 
     if (drive_error<drive_large_settle_error || crossed_center_line || drive_error < setback) { 
       theta_error = from_neg_180_to_180(angle-get_absolute_theta()); 
@@ -373,7 +373,7 @@ void Drive::drive_to_pose(float X_position, float Y_position, float angle, float
 
     float theta_scale_factor = cos(to_rad(theta_error));
     drive_output*=theta_scale_factor;
-    theta_error = from_neg_180_to_180(theta_error);
+    theta_error = from_neg_90_to_90(theta_error);
     float theta_output = thetaPID.compute(theta_error);
 
     drive_output = clamp(drive_output, -fabs(theta_scale_factor)*drive_max_volt, fabs(theta_scale_factor)*drive_max_volt);

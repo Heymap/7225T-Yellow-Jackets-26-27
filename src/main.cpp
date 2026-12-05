@@ -60,7 +60,6 @@ void autonomous(void) {
     switch(current_auton){
       case 0:
       Solo_Near();
-      //turn_test();
         break;
       case 1:
       Right();
@@ -81,7 +80,11 @@ void autonomous(void) {
       //Right();
         break;
       case 7:
-      //Right();
+      turn_test();
+      //drive_test();
+      //odom_test_point();
+      //cascade_test();
+      //toggle_test();
         break;  
     }
 }
