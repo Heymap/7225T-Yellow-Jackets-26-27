@@ -22,6 +22,7 @@ void odom_constants(){
   chassis.drive_little_settle_error = 0.5;
   chassis.drive_large_settle_error = 2;
   chassis.boomerang_lead = .5;
+  //chassis.boomerang_setback = 0;
   chassis.drive_min_volt = 0;
 }
 

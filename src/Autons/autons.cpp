@@ -15,10 +15,11 @@ void Solo_Near(){
   Holder.spin(fwd, -12, volt);
   chassis.drive_to_pose(-4, -2.5, 180);
   Cascade.spinFor(fwd, -50, deg, false);
-  //chassis.set_coordinates(0, 0, 180);
+  chassis.set_coordinates(0, 0, 180);
   Holder.spin(fwd, 12, volt);
-  chassis.turn_to_point(-7, -7.5);
-  chassis.drive_to_point(7, 7.5);
+  chassis.drive_to_pose(11, 10, -135);
+  Cascade.spinFor(fwd, 250, deg, false);
+  chassis.drive_to_pose(-8, 10, 47.5);
   
   
   chassis.drive_stop(coast);

@@ -337,55 +337,293 @@ void Drive::drive_to_pose(float X_position, float Y_position, float angle, float
   drive_to_pose(X_position, Y_position, angle, lead, setback, drive_min_volt, drive_max_volt, theta_max_volt, drive_little_settle_error, drive_little_settle_time, drive_large_settle_error, drive_large_settle_time, drive_timeout, drive_kp, drive_ki, drive_kd, drive_starti, theta_kp, theta_ki, theta_kd, theta_starti);
 }
 
-void Drive::drive_to_pose(float X_position, float Y_position, float angle, float lead, float setback, float drive_min_volt, float drive_max_volt, float theta_max_volt, float drive_little_settle_error, float drive_little_settle_time, float drive_large_settle_error, float drive_large_settle_time, float drive_timeout, float drive_kp, float drive_ki, float drive_kd, float drive_starti, float theta_kp, float theta_ki, float theta_kd, float theta_starti){
-  float target_distance = hypot(X_position-get_X_position(),Y_position-get_Y_position());
-  PID drivePID(target_distance, drive_kp, drive_ki, drive_kd, drive_starti, drive_little_settle_error, drive_little_settle_time, drive_large_settle_error, drive_large_settle_time, drive_timeout);
-  PID thetaPID(to_deg(atan2(X_position-get_X_position(),Y_position-get_Y_position()))-get_absolute_theta(), theta_kp, theta_ki, theta_kd, theta_starti);
-  bool line_settled = is_line_settled(X_position, Y_position, angle, get_X_position(), get_Y_position());
-  bool prev_line_settled = is_line_settled(X_position, Y_position, angle, get_X_position(), get_Y_position());
-  bool crossed_center_line = false;
-  bool center_line_side = is_line_settled(X_position, Y_position, angle+90, get_X_position(), get_Y_position());
-  bool prev_center_line_side = center_line_side;
-  while(!drivePID.is_settled()){
-    line_settled = is_line_settled(X_position, Y_position, angle, get_X_position(), get_Y_position());
-    //if(line_settled && !prev_line_settled){ break; }
-    prev_line_settled = line_settled;
 
-    center_line_side = is_line_settled(X_position, Y_position, angle+90, get_X_position(), get_Y_position());
-    if(center_line_side != prev_center_line_side){
-      crossed_center_line = true;
+void Drive::drive_to_pose(
+    float X_position,
+    float Y_position,
+    float angle,
+    float lead,
+    float setback,
+    float drive_min_volt,
+    float drive_max_volt,
+    float theta_max_volt,
+    float drive_little_settle_error,
+    float drive_little_settle_time,
+    float drive_large_settle_error,
+    float drive_large_settle_time,
+    float drive_timeout,
+    float drive_kp,
+    float drive_ki,
+    float drive_kd,
+    float drive_starti,
+    float theta_kp,
+    float theta_ki,
+    float theta_kd,
+    float theta_starti
+){
+
+    // Initial position and target distance
+    float target_distance = hypot(
+        X_position - get_X_position(),
+        Y_position - get_Y_position()
+    );
+
+    // Initial carrot position
+    float initial_offset = lead * target_distance + setback;
+
+    float initial_carrot_X =
+        X_position - sin(to_rad(angle)) * initial_offset;
+
+    float initial_carrot_Y =
+        Y_position - cos(to_rad(angle)) * initial_offset;
+
+    float initial_carrot_distance = hypot(
+        initial_carrot_X - get_X_position(),
+        initial_carrot_Y - get_Y_position()
+    );
+
+    // Initial carrot heading error
+    float initial_carrot_heading = from_neg_180_to_180(
+        to_deg(atan2(
+            initial_carrot_X - get_X_position(),
+            initial_carrot_Y - get_Y_position()
+        )) - get_absolute_theta()
+    );
+
+    // Initial final orientation error
+    float initial_final_heading = from_neg_180_to_180(
+        angle - get_absolute_theta()
+    );
+
+    // Separate PID controllers for the two phases
+    PID approachDrivePID(
+        initial_carrot_distance,
+        drive_kp, drive_ki, drive_kd, drive_starti,
+        drive_little_settle_error, drive_little_settle_time,
+        drive_large_settle_error, drive_large_settle_time, 0
+    );
+
+    PID finalDrivePID(
+        target_distance,
+        drive_kp, drive_ki, drive_kd, drive_starti,
+        drive_little_settle_error, drive_little_settle_time,
+        drive_large_settle_error, drive_large_settle_time, 0
+    );
+
+    PID approachThetaPID(
+        from_neg_90_to_90(initial_carrot_heading),
+        theta_kp, theta_ki, theta_kd, theta_starti
+    );
+
+    PID finalThetaPID(
+        initial_final_heading,
+        theta_kp, theta_ki, theta_kd, theta_starti
+    );
+
+    // Phase tracking
+    bool final_phase = false;
+    bool crossed_center_line = false;
+
+    bool prev_center_line_side = is_line_settled(
+        X_position, Y_position, angle + 90,
+        get_X_position(), get_Y_position()
+    );
+
+    // Final heading settling
+    double heading_settle_start = -1;
+    const float heading_settle_error = 2.0;
+    const double heading_settle_time = 100;
+
+    // Overall timeout
+    double start_time = Brain.timer(msec);
+
+    while(true){
+
+        float current_X = get_X_position();
+        float current_Y = get_Y_position();
+        float current_heading = get_absolute_theta();
+
+        // Distance to actual destination
+        float delta_X = X_position - current_X;
+        float delta_Y = Y_position - current_Y;
+
+        target_distance = hypot(delta_X, delta_Y);
+
+        // Detect crossing the final center line
+        bool center_line_side = is_line_settled(
+            X_position, Y_position, angle + 90,
+            current_X, current_Y
+        );
+
+        if(center_line_side != prev_center_line_side){
+            crossed_center_line = true;
+        }
+
+        prev_center_line_side = center_line_side;
+
+        // Calculate moving carrot
+        float carrot_offset = lead * target_distance + setback;
+
+        float carrot_X =
+            X_position - sin(to_rad(angle)) * carrot_offset;
+
+        float carrot_Y =
+            Y_position - cos(to_rad(angle)) * carrot_offset;
+
+        float carrot_distance = hypot(
+            carrot_X - current_X,
+            carrot_Y - current_Y
+        );
+
+        // Heading toward carrot
+        float carrot_heading_error = from_neg_180_to_180(
+            to_deg(atan2(
+                carrot_X - current_X,
+                carrot_Y - current_Y
+            )) - current_heading
+        );
+
+        // Switch to final position and orientation control
+        if(!final_phase){
+
+            if(carrot_distance < drive_large_settle_error ||
+               crossed_center_line ||
+               target_distance <= fmax(setback, drive_large_settle_error)){
+
+                final_phase = true;
+            }
+        }
+
+        float drive_direction_error;
+        float theta_error;
+        float drive_output;
+        float theta_output;
+
+        float phase_distance;
+        bool position_settled = false;
+
+        if(!final_phase){
+
+            // APPROACH PHASE
+
+            phase_distance = carrot_distance;
+
+            drive_direction_error = carrot_heading_error;
+
+            // Fold heading error to allow reverse driving
+            theta_error = from_neg_90_to_90(carrot_heading_error);
+
+            drive_output = approachDrivePID.compute(carrot_distance);
+
+            theta_output = approachThetaPID.compute(theta_error);
+
+        }
+        else{
+
+            // FINAL POSE PHASE
+
+            phase_distance = target_distance;
+
+            // Position bearing determines forward or reverse
+            drive_direction_error = from_neg_180_to_180(
+                to_deg(atan2(delta_X, delta_Y)) - current_heading
+            );
+
+            // Final orientation independently controls turning
+            theta_error = from_neg_180_to_180(
+                angle - current_heading
+            );
+
+            drive_output = finalDrivePID.compute(target_distance);
+
+            theta_output = finalThetaPID.compute(theta_error);
+
+            position_settled = finalDrivePID.is_settled();
+
+            // Once position is settled, rotate without translating
+            if(position_settled){
+                drive_output = 0;
+            }
+
+            // Require final heading to stay within 2 degrees
+            if(fabs(theta_error) < heading_settle_error){
+
+                if(heading_settle_start < 0){
+                    heading_settle_start = Brain.timer(msec);
+                }
+
+            }
+            else{
+                heading_settle_start = -1;
+            }
+
+            bool heading_settled =
+                heading_settle_start >= 0 &&
+                Brain.timer(msec) - heading_settle_start >= heading_settle_time;
+
+            if(position_settled && heading_settled){
+                break;
+            }
+        }
+
+        // Determine forward/reverse direction independently
+        float drive_scale_factor = cos(to_rad(drive_direction_error));
+
+        drive_output *= drive_scale_factor;
+
+        // Calculate available drive voltage
+        float max_drive_output =
+            fabs(drive_scale_factor) * drive_max_volt;
+
+        drive_output = clamp(
+            drive_output,
+            -max_drive_output,
+            max_drive_output
+        );
+
+        // Apply minimum voltage only when there is enough
+        // available voltage and the position is not settled
+        if(!position_settled &&
+           phase_distance > drive_little_settle_error &&
+           max_drive_output >= drive_min_volt){
+
+            drive_output = clamp_min_volt(
+                drive_output,
+                drive_min_volt
+            );
+
+            drive_output = clamp(
+                drive_output,
+                -max_drive_output,
+                max_drive_output
+            );
+        }
+
+        // Limit turning output
+        theta_output = clamp(
+            theta_output,
+            -theta_max_volt,
+            theta_max_volt
+        );
+
+        // Apply drivetrain voltages
+        drive_with_volt(
+            left_volt_scaling(drive_output, theta_output),
+            right_volt_scaling(drive_output, theta_output)
+        );
+
+        // Overall timeout
+        if(drive_timeout > 0 &&
+           Brain.timer(msec) - start_time >= drive_timeout){
+            break;
+        }
+
+        task::sleep(10);
     }
 
-    target_distance = hypot(X_position-get_X_position(),Y_position-get_Y_position());
-
-    float carrot_X = X_position - sin(to_rad(angle)) * (lead * target_distance + setback);
-    float carrot_Y = Y_position - cos(to_rad(angle)) * (lead * target_distance + setback);
-
-    float drive_error = hypot(carrot_X-get_X_position(),carrot_Y-get_Y_position());
-    float theta_error = from_neg_180_to_180(to_deg(atan2(carrot_X - get_X_position() ,carrot_Y - get_Y_position())) - get_absolute_theta());
-
-    if (drive_error<drive_large_settle_error || crossed_center_line || drive_error < setback) { 
-      theta_error = from_neg_180_to_180(angle-get_absolute_theta()); 
-      drive_error = target_distance;
-    }
-    
-    float drive_output = drivePID.compute(drive_error);
-
-    float theta_scale_factor = cos(to_rad(theta_error));
-    drive_output*=theta_scale_factor;
-    theta_error = from_neg_90_to_90(theta_error);
-    float theta_output = thetaPID.compute(theta_error);
-
-    drive_output = clamp(drive_output, -fabs(theta_scale_factor)*drive_max_volt, fabs(theta_scale_factor)*drive_max_volt);
-    theta_output = clamp(theta_output, -theta_max_volt, theta_max_volt);
-
-    drive_output = clamp_min_volt(drive_output, drive_min_volt);
-
-    drive_with_volt(left_volt_scaling(drive_output, theta_output), right_volt_scaling(drive_output, theta_output));
-    task::sleep(10);
-  }
-  drive_with_volt(0, 0);
+    drive_with_volt(0, 0);
 }
+
 
 /**
  * Turns to a specified point on the field.
