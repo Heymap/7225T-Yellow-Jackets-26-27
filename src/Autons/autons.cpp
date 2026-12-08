@@ -8,24 +8,32 @@ void Solo_Near(){
 
   Cascade.setVelocity(100, velocityUnits::pct);
   Cascade.spinFor(fwd, 300, deg, false);
-  chassis.drive_to_point(-6.75, 6.75);
-  wait(200, msec);
+  chassis.drive_dist(-9.5, 135);
   Cascade.spinFor(fwd, -250, deg, false);
   wait(500, msec);
   Holder.spin(fwd, -12, volt);
   chassis.drive_timeout = 1100;
-  chassis.drive_to_pose(-4, -2.75, 180);
+  chassis.drive_dist(10, 180);
   default_constants();
   Cascade.spinFor(fwd, -50, deg, false);
-  chassis.set_coordinates(0, 0, 180);
+  chassis.drive_min_volt = 3;
+  chassis.drive_little_settle_time = 0;
+  chassis.drive_dist(-12.5, -120, 5, 12);
   Holder.spin(fwd, 12, volt);
-  chassis.drive_to_pose(8, 4, 225);
-  Cascade.spinFor(fwd, 250, deg, false);
-  chassis.turn_to_point(15, -7);
-  chassis.drive_to_pose(-3, 10, 45);
-  chassis.drive_to_pose(0, 25, 0);
-  chassis.drive_to_pose(-24, 30, -90);
-  chassis.set_coordinates(-24, 30, -90);
+  chassis.drive_dist(-2.5, -135);
+  Cascade.spinFor(fwd, 500, deg, false);
+  chassis.turn_little_settle_time = 0;
+  chassis.turn(165);
+  chassis.drive_dist(-20, 60, 8, 12);
+  Holder.spin(fwd, -12, volt);
+  wait(500, msec);
+  chassis.drive_dist(10, 0, 6, 12);
+  chassis.drive_dist(30, 0);
+  default_constants();
+  chassis.drive_dist(25, 90);
+  Holder.spin(fwd, 12, volt);
+  
+  
   
   
   chassis.drive_stop(coast);
