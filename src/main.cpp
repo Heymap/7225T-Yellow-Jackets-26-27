@@ -59,13 +59,13 @@ void autonomous(void) {
   auton_started = true;
     switch(current_auton){
       case 0:
-      Solo_Near();
+      Solo_Near_Forked();
         break;
       case 1:
-      Right();
+      
         break;
       case 2:
-      Skills();
+     
         break;
       case 3:
       //Right();
