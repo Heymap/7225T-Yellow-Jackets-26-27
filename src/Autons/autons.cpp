@@ -26,14 +26,16 @@ void Solo_Near_Forked(){
   Cascade.spinFor(fwd, -150, deg, false);
   chassis.drive_min_volt = 3;
   chassis.drive_little_settle_time = 0;
-  Holder.spin(fwd, 13, volt);
-  chassis.drive_dist(-12, -120, 5, 12);
+  Holder.spin(fwd, -12, volt);
+  chassis.drive_dist(-10, -120, 5.25, 12);
+  Holder.spin(fwd, 12, volt);
+  wait(150, msec);
   Cascade.spinFor(fwd, 10, deg, false);
-  chassis.drive_dist(-2.5, -140);
+  chassis.drive_dist(-2.5, -145);
   Cascade.spinFor(fwd, 500, deg, false);
   chassis.turn_large_settle_time = 0;
   chassis.turn(165);
-  chassis.drive_dist(-18.25, 60, 8.5, 12);
+  chassis.drive_dist(-17.75, 60, 8.125, 12);
   chassis.drive_timeout = 500;
   chassis.drive_dist(-2);
   wait(50, msec);
@@ -46,24 +48,28 @@ void Solo_Near_Forked(){
   chassis.drive_timeout = 3000;
   chassis.drive_dist(5, 0, 6, 12);
   Holder.stop();
-  Cascade.spinFor(fwd, -450, deg, false);
+  Cascade.spinFor(fwd, -425, deg, false);
   chassis.drive_dist(25);
-  chassis.turn(55);
+  chassis.turn(54);
   //chassis.turn(57.5);
-  Holder.spin(fwd, 12, volt);
+  Holder.spin(fwd, -12, volt);
   chassis.drive_min_volt = 0;
-  chassis.drive_dist(-11.5, 55);
-  //chassis.drive_dist(-10.5, 35);
-  wait(150, msec);
-  Cascade.spinFor(fwd, 650, deg, false);
-  chassis.turn(7.5);
-  chassis.drive_dist(-14.5, 7.5);
+  chassis.drive_dist(-9.75, 54);
+  Holder.spin(fwd, 12, volt);
+  wait(200, msec);
+  Cascade.spinFor(fwd, 725, deg, false);
+  chassis.turn(15);
+  chassis.drive_timeout = 3500;
+  chassis.drive_dist(-20, 15, 10, 10);
+  chassis.drive_dist(-3, 15, 1, 1);
   //chassis.drive_dist(-20, -10, 6, 12);
   //chassis.drive_
   Holder.spin(fwd, -12, volt);
-  Cascade.spinFor(fwd, -650, deg, false);
-  wait(10, sec);
-  chassis.drive_dist(45, 90, 10, 12);
+  Cascade.spinFor(fwd, -600, deg, false);
+  //wait(100, msec);
+  chassis.drive_dist(53, 90, 12, 12);
+  wait(250, msec);
+  chassis.toggle_pos(240);
   
   
   
