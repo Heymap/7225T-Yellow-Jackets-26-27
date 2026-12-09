@@ -19,10 +19,14 @@ void Solo_Near_Forked(){
   Cascade.spinFor(fwd, -100, deg, false);
   Holder.spin(fwd, -12, volt);
   wait(150, msec);
+
+
   chassis.drive_timeout = 1100;
   chassis.drive_dist(10, 180, 10, 12);
   chassis.drive_stop(hold);
   default_constants();
+
+
   Cascade.spinFor(fwd, -150, deg, false);
   chassis.drive_min_volt = 3;
   chassis.drive_little_settle_time = 0;
@@ -43,48 +47,56 @@ void Solo_Near_Forked(){
   Cascade.spinFor(fwd, -50, deg, false);
   wait(125, msec);
   Holder.spin(fwd, -13, volt);
-
   wait(250, msec);
+
+
   chassis.drive_timeout = 3000;
   chassis.drive_dist(5, 0, 6, 12);
   Holder.stop();
   Cascade.spinFor(fwd, -410, deg, false);
   chassis.drive_dist(25);
-  chassis.turn(54.5);
-  //chassis.turn(57.5);
+  chassis.turn(54);
   Holder.spin(fwd, -12, volt);
   chassis.drive_min_volt = 0;
-  chassis.drive_dist(-9.75, 54.5);
+  chassis.drive_dist(-10, 54);
   Holder.spin(fwd, 12, volt);
-  wait(200, msec);
-  Cascade.spinFor(fwd, 720, deg, false);
-  chassis.turn(14);
+  wait(175, msec);
+  Cascade.spinFor(fwd, 690, deg, false);
+  chassis.turn_little_settle_time = 0;
+  chassis.turn(13.5);
   default_constants();
   chassis.drive_timeout = 3500;
   chassis.drive_little_settle_time = 0;
-  chassis.drive_dist(-20.5, 14, 8, 8);
-  chassis.drive_dist(-4, 14, 1, 1);
+  chassis.drive_dist(-20.5, 13.5, 8, 8);
+  chassis.drive_timeout = 900;
+  chassis.drive_dist(-4, 13.5, 1, 1);
+  Cascade.spinFor(fwd, -50, deg, false);
   wait(150, msec);
-  //chassis.drive_dist(-20, -10, 6, 12);
-  //chassis.drive_
+
+
   Holder.spin(fwd, -12, volt);
-  Cascade.spinFor(fwd, -600, deg, false);
-  //wait(100, msec);
+  Cascade.spinFor(fwd, -630, deg, false);
   default_constants();
-  chassis.drive_min_volt = 5;
+  chassis.drive_min_volt = 12;
   chassis.drive_little_settle_time = 0;
-  //chassis.drive_dist(50, 90, 12, 8);
-  chassis.drive_dist(10, 45, 12, 10);
-  chassis.drive_dist(40, 90);
-  chassis.drive_timeout = 1000;
-  chassis.drive_dist(8);
-  chassis.drive_dist(-0.25);
-  wait(250, msec);
-  default_constants();
+  chassis.drive_little_settle_error = 3;
+  chassis.drive_timeout = 3000;
+  chassis.drive_dist(15, 14);
+  chassis.drive_dist(40, 90, 10, 12);
+  chassis.drive_timeout = 1340;
+  chassis.drive_dist(13);
+  chassis.toggle_settle_error = 3;
   chassis.toggle_pos(240);
-  chassis.drive_dist(-100, 0, 12, 6);
+
+
+  chassis.drive_timeout = 5000;
+  chassis.drive_min_volt = 12;
+  chassis.turn_little_settle_time = 0;
+  chassis.drive_dist(-55, 15, 12, 6);
+  //chassis.drive_dist(-40, 0);
   chassis.turn(180);
-  chassis.drive_dist(20);
+  chassis.drive_timeout = 2800;
+  chassis.drive_dist(30, 180);
   chassis.toggle_pos(240);
   
   
