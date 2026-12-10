@@ -11,7 +11,7 @@ void default_constants(){
   // Each exit condition set, is in the form of: 
   // (little_settle_error, little_settle_time, large_settle_error, large_settle_time, timeout).
   chassis.set_drive_exit_conditions(1, 300, 2, 550, 3000);
-  chassis.set_turn_exit_conditions(0.5, 250, 1.5, 450, 1000);
+  chassis.set_turn_exit_conditions(0.5, 250, 1.5, 350, 1000);
 }
 
 void odom_constants(){
