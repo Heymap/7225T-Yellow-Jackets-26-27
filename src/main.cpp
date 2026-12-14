@@ -59,8 +59,9 @@ void autonomous(void) {
   auton_started = true;
     switch(current_auton){
       case 0:
+      Skills();
       //Five_Pin_Near_Forked();
-      Solo_Near_Forked();
+      //Solo_Near_Forked();
         break;
       case 1:
       Solo_Near_Forked();
