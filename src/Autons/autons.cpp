@@ -44,7 +44,6 @@ void Skills(){
   Cascade.setPosition(0, deg);
   Holder.spin(fwd, 12, volt);
   wait(150, msec);
-  //Cascade.spinFor(fwd, 10, deg, false);
   chassis.drive_dist(-2, -145);
   Cascade.spinFor(fwd, 500, deg, false);
   chassis.drive_stop(hold);
@@ -62,18 +61,19 @@ void Skills(){
   Holder.spin(fwd, -12, volt);
   wait(500, msec);
 
-  chassis.drive_dist(23, 90, 10, 12);
+  chassis.drive_dist(27, 90, 10, 12);
+  chassis.drive_dist(3, 90);
   chassis.turn(0);
   Holder.spin(fwd, 12, volt);
   chassis.drive_stop(coast);
   motion_chain_constants();
-  chassis.drive_dist(-6.2, 0, 10, 10);
+  chassis.drive_dist(-6.5, 0, 10, 10);
   chassis.drive_stop(hold);
   chassis.drive_dist(-1, 0, 6, 6);
   default_constants();
   wait(100, msec);
   Cascade.spinFor(fwd, 700, deg, false);
-  chassis.drive_dist(16.5, 0);
+  chassis.drive_dist(16, 0);
   chassis.turn(90);
   chassis.drive_dist(-26.5, 90);
   chassis.drive_dist(-1, 90);
@@ -85,7 +85,8 @@ void Skills(){
   chassis.drive_dist(23, 90);
   chassis.turn(0);
 
-  
+  wait(10, sec);
+
 
 
   chassis.drive_timeout = 3000;
