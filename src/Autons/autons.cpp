@@ -46,29 +46,37 @@ void Skills(){
   //Cascade.spinFor(fwd, 10, deg, false);
   chassis.drive_dist(-2, -145);
   Cascade.spinFor(fwd, 480, deg, false);
-  chassis.turn_little_settle_time = 0;
-  chassis.turn(90);
-  chassis.drive_stop(coast);
-  chassis.drive_dist(-15, 90);
   chassis.drive_stop(hold);
-  chassis.drive_dist(-1, 90);
+  chassis.turn_little_settle_time = 0;
+  chassis.turn(95) ;
+  chassis.drive_stop(coast);
+  chassis.drive_dist(-13, 95);
+  chassis.drive_stop(hold);
+  chassis.drive_dist(-1, 95);
   wait(150, msec);
   Cascade.spinFor(fwd, -480, deg, false);
   Holder.spin(fwd, -12, volt);
   wait(200, msec);
 
-  chassis.drive_dist(20, 90);
+  chassis.drive_dist(23, 90);
   chassis.turn(0);
   Holder.spin(fwd, 12, volt);
   chassis.drive_stop(coast);
-  chassis.drive_dist(-15, 0);
+  motion_chain_constants();
+  chassis.drive_dist(-6, 0, 10, 10);
   chassis.drive_stop(hold);
-  chassis.drive_dist(-1);
+  chassis.drive_dist(-1, 0, 6, 6);
+  default_constants();
   wait(100, msec);
   chassis.drive_dist(15, 0);
   chassis.turn(90);
   Cascade.spinFor(fwd, 700, deg, false);
-  chassis.drive_dist(-20, 90);
+  chassis.drive_dist(-23, 90);
+  Cascade.spinFor(fwd, -700, deg, false);
+  Holder.spin(fwd, -12, volt);
+  chassis.drive_dist(23, 90);
+
+  wait(10, sec);
 
    
 
