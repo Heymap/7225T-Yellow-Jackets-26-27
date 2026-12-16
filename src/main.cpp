@@ -59,8 +59,8 @@ void autonomous(void) {
   auton_started = true;
     switch(current_auton){
       case 0:
-      Skills();
-      //Five_Pin_Near_Forked();
+      //Skills();
+      Five_Pin_Near();
       //Solo_Near_Forked();
         break;
       case 1:
@@ -69,25 +69,6 @@ void autonomous(void) {
       case 2:
      
         break;
-      case 3:
-      //Right();
-        break;
-      case 4:
-      //Right();
-        break;
-      case 5:
-      //Right();
-        break;
-      case 6:
-      //Right();
-        break;
-      case 7:
-      turn_test();
-      //drive_test();
-      //odom_test_point();
-      //cascade_test();
-      //toggle_test();
-        break;  
     }
 }
 
@@ -136,20 +117,17 @@ vex::color opponentColor = vex::blue;
 //int current_color = ToggleSensor.color();
 
 
-///YELLOW RESULTS IN NO MOVEMEBNT, BLUE RESULTS IN MOVEMENT///////////////////////////////
-//////////////////////////////////////////////////////////////////////
-////////////////////////////////////////////////////////
-////////////////////////////////////////////////////////
+
 int Toggle_Macro(){
   while(1){
      ToggleSensor.setLightPower(100, pct);
     while(Controller1.ButtonY.pressing() && ToggleSensor.isNearObject() == true){
-      if(ToggleSensor.color() == vex::yellow)  chassis.toggle_pos(240); //Toggle.spinFor(fwd, 250, deg);
-      else if(ToggleSensor.color() == vex::blue) chassis.toggle_pos(120); //Toggle.spinFor(fwd, 125, deg);
+      if(ToggleSensor.color() == vex::yellow)  chassis.toggle_pos(240);
+      else if(ToggleSensor.color() == vex::red) chassis.toggle_pos(120);
     }
     while(Controller1.ButtonB.pressing() && ToggleSensor.isNearObject() == true){
-      if(ToggleSensor.color() == vex::yellow) chassis.toggle_pos(120); //Toggle.spinFor(fwd, 125, deg); 
-      else if(ToggleSensor.color() == vex::blue) chassis.toggle_pos(240); //Toggle.spinFor(fwd, 250, deg); 
+      if(ToggleSensor.color() == vex::yellow) chassis.toggle_pos(120);
+      else if(ToggleSensor.color() == vex::red) chassis.toggle_pos(240);
     }
     Toggle.stop(brake);
   }

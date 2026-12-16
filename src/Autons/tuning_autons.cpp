@@ -3,7 +3,7 @@
 void default_constants(){
   // Each constant set, is in the form of: (maxVoltage, kP, kI, kD, startI).
   chassis.set_drive_constants(12, 1.4, 0, 0, 0);
-  chassis.set_theta_constants(12, 0.1, 0, 0, 0);
+  chassis.set_theta_constants(12, 0.12, 0, 0.001, 0);
   chassis.set_turn_constants(12, 0.14, 0.5, 0.001, 15);
   chassis.set_cascade_constants(0.7, 0.01, 0, 0, 2);
   chassis.set_toggle_constants(0.085, 0.03, 0, 30, 2);
