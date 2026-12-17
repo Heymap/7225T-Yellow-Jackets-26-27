@@ -74,50 +74,6 @@ void autonomous(void) {
 
 
 
-
-int Matchloading_Macro() {
-
-  bool prev_left_state = false;
-  bool prev_down_state = false;
-  int height_index = 0;
-  const double stack_height[] = {100, 250, 400};
-  const double stack_count = sizeof(stack_height) / sizeof(stack_height[0]);
-
-  while (1) {
-
-      if (Controller1.ButtonLeft.pressing() && !prev_left_state) {
-        Holder.spin(fwd, 12, volt);
-        waitUntil(Holder.efficiency() >= 20);
-        Holder.stop();
-        chassis.cascade_pos(stack_height[height_index]);
-
-        if (height_index < stack_count - 1) height_index++;
-      }
-
-      else if (Controller1.ButtonDown.pressing() && !prev_down_state) {
-        Holder.spin(reverse, 12, volt);
-        wait(200, msec);
-        Holder.stop();
-        chassis.cascade_pos(0);
-      }
-
-      prev_left_state = Controller1.ButtonLeft.pressing();
-      prev_down_state = Controller1.ButtonDown.pressing();
-      wait(50, msec);
-  }
-
-    return 0;
-}
-
-
-bool wrist_toggle;
-bool cascade_loading;
-vex::color allianceColor = vex::red;
-vex::color opponentColor = vex::blue;
-//int current_color = ToggleSensor.color();
-
-
-
 int Toggle_Macro(){
   while(1){
      ToggleSensor.setLightPower(100, pct);
@@ -136,7 +92,6 @@ int Toggle_Macro(){
 
 void usercontrol(void) {
   task task1(Toggle_Macro);
-  task task2(Matchloading_Macro);
   
   while (1) {
 
