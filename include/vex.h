@@ -18,7 +18,10 @@
 #include "Controls/PID.h"
 #include "Controls/odom.h"
 #include "Controls/util.h"
+
 #include "Autons/autons.h"
+#include "Autons/skills.h"
+#include "AUtons/alt_corner_autons.h"
 #include "Autons/tuning_autons.h"
 #include "robot-config.h"
 

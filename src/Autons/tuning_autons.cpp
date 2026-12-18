@@ -14,6 +14,15 @@ void default_constants(){
   chassis.set_turn_exit_conditions(0.5, 250, 1.5, 350, 1000);
 }
 
+void motion_chain_constants(){
+  chassis.drive_little_settle_time = 0;
+  chassis.drive_min_volt = 3;
+  chassis.turn_little_settle_time = 0;
+  chassis.drive_max_volt = 10;
+  chassis.turn_max_volt = 10;
+  chassis.theta_max_volt = 10;
+}
+
 void odom_constants(){
   default_constants();
   //chassis.drive_kd = 0;
