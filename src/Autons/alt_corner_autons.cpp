@@ -68,10 +68,77 @@ void Alt_Corner_Near(){
 
 
   ////PIN & CUP - WALL////
+  chassis.drive_dist(16, 100);
+  chassis.turn(65);
+  chassis.drive_dist(-20, 80, 6, 8);
+  Holder.spin(fwd, 12, volt);
+  chassis.drive_dist(-10, 90);
+  wait(250, msec);
+  Cascade.spinFor(fwd, 800, deg, false);
+  chassis.drive_dist(-15, 90);
 
+  chassis.turn(180);
+  chassis.drive_timeout = 0;
+  chassis.drive_dist(5);
+  chassis.toggle_pos(240);
+
+  chassis.drive_dist(-15, -125, 6, 9);
+  Cascade.spinFor(fwd, -800, deg, false);
 
 }
 
 void Alt_Corner_Side(){
     
+  ////INITIALIZING CODE////
+  while(IMU.isCalibrating() == true) wait(10, msec);
+  chassis.set_coordinates(0, 0, -135);
+  Holder.stop(coast);
+  Cascade.stop(hold);
+  Toggle_Rot.setPosition(0, deg);
+  Cascade.setVelocity(100, pct);
+  Cascade.setMaxTorque(100, pct);
+  Cascade.resetPosition();
+  Cascade.setPosition(0, deg);
+  chassis.drive_stop(hold);
+
+  
+
+  ////PRELOAD////
+
+  Cascade.setVelocity(100, velocityUnits::pct);
+  Cascade.spinFor(fwd, 320, deg, false);
+  wait(250, msec);
+  chassis.drive_dist(-9.75, -135, 9, 12);
+  default_constants();
+  wait(200, msec);
+  Cascade.stop();
+  Cascade.spinFor(fwd, -320, deg, false);
+  wait(300, msec);
+  Holder.spin(fwd, -12, volt);
+  wait(150, msec);
+  chassis.drive_timeout = 1100;
+  chassis.drive_dist(10, 180, 10, 12);
+  default_constants();
+
+  
+
+
+  
+  ////PIN & CUP - WALL////
+  chassis.turn(-50);
+
+  Holder.spin(fwd, 12, volt);
+  chassis.drive_dist(-20, -80, 3, 4);
+  wait(250, msec);
+  Cascade.spinFor(fwd, 400, deg, false);
+  chassis.drive_dist(-20, -90);
+
+  chassis.turn(180);
+  chassis.drive_timeout = 600;
+  chassis.drive_dist(5);
+
+  chassis.toggle_pos(240);
+
+  Cascade.spinFor(fwd, -800, deg, false);
+  chassis.drive_dist(-5);
 }

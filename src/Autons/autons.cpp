@@ -177,12 +177,12 @@ void Five_Pin_Near(){
   default_constants();
   chassis.turn_kd = 0.001;
   Holder.spin(fwd, -12, volt);
-  chassis.turn(43.5);
+  chassis.turn(44);
   chassis.drive_min_volt = 3;
   chassis.drive_little_settle_time = 0;
-  chassis.drive_dist(-7.75, 43.5);
+  chassis.drive_dist(-7.75, 44);
   Holder.spin(fwd, 12, volt);
-  chassis.drive_dist(-3, 43.5, 3, 3);
+  chassis.drive_dist(-3, 44, 3, 3);
   wait(300, msec);
   Cascade.spinFor(fwd, 690, deg, false);
   chassis.turn_little_settle_time = 0;
@@ -214,8 +214,9 @@ void Five_Pin_Near(){
   chassis.turn(185);
   chassis.drive_stop(coast);
   chassis.drive_dist(31.5, 185, 10, 12);
-  chassis.drive_timeout = 750;
-  chassis.drive_dist(5.75, 180);
+  chassis.drive_timeout = 770;
+  chassis.drive_stop(hold);
+  chassis.drive_dist(7, 180);
   wait(50, msec);
   chassis.toggle_pos(240);
   chassis.drive_stop(coast);
