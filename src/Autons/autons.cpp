@@ -1,5 +1,7 @@
 #include "vex.h"
 
+
+
 //This is a mirrored autonomous route to that of Five_Pin_Near()
 void Five_Pin_Side(){
   odom_constants();
@@ -105,9 +107,12 @@ void Five_Pin_Side(){
 }
 
 void Five_Pin_Near(){
+
   ////INITIALIZING CODE////
-  while(IMU.isCalibrating() == true) wait(10, msec);
+  while(IMU.isCalibrating() == true) wait(5, msec);
   chassis.set_coordinates(0, 0, 135);
+  Cascade.setVelocity(100, velocityUnits::pct);
+  Cascade.setMaxTorque(100, pct);
   Holder.stop(coast);
   Cascade.stop(hold);
   Cascade.setPosition(0, deg);
@@ -120,8 +125,8 @@ void Five_Pin_Near(){
   Cascade.setVelocity(100, velocityUnits::pct);
   Cascade.spinFor(fwd, 275, deg, false);
   wait(100, msec);
-  chassis.drive_little_settle_time = 0;
-  chassis.drive_dist(-9.4, 135, 10, 12);
+  chassis.drive_little_settle_time = 100;
+  chassis.drive_dist(-9.75, 135, 9, 12);
   default_constants();
   wait(200, msec);
   Cascade.stop();
@@ -129,29 +134,29 @@ void Five_Pin_Near(){
   Holder.spin(fwd, -12, volt);
   wait(150, msec);
   chassis.drive_timeout = 1100;
-  chassis.drive_dist(10, 180, 10, 12);
+  chassis.drive_dist(10.1, 180, 10, 12);
   default_constants();
 
-
+  
 
   ////PIN & CUP////
 
   Cascade.spinFor(fwd, -100, deg, false);
   motion_chain_constants();
   Holder.spin(fwd, -12, volt);
-  chassis.drive_dist(-10, -125, 5.25, 12);
+  chassis.drive_dist(-10.5, -125, 5.25, 12);
   Cascade.spinToPosition(0, deg, false);
   Holder.spin(fwd, 12, volt);
   wait(150, msec);
-  chassis.drive_dist(-2, -145);
+  chassis.drive_dist(-3.25, -145);
   Cascade.spinFor(fwd, 480, deg, false);
   chassis.turn_large_settle_time = 0;
   chassis.turn(165);
   chassis.drive_stop(coast);
-  chassis.drive_dist(-16.75, 60, 9, 12);
+  chassis.drive_dist(-17.25, 60, 9.15, 12);
   chassis.drive_timeout = 500;
   chassis.drive_stop(hold);
-  chassis.drive_dist(-0.5, 60, 3, 3);
+  chassis.drive_dist(-0.75, 60, 3, 3);
   wait(150, msec);
   Cascade.setVelocity(70, pct);
   Cascade.spinFor(fwd, -480, deg, false);
@@ -168,37 +173,36 @@ void Five_Pin_Near(){
   chassis.drive_dist(5, 60, 6, 12);
   Holder.stop();
   chassis.turn(0);
-  chassis.drive_dist(27, 0, 8, 12);
+  chassis.drive_dist(24.75, 0, 8, 12);
   default_constants();
   chassis.turn_kd = 0.001;
-  chassis.turn_kp = 0.13;
   Holder.spin(fwd, -12, volt);
-  chassis.turn(45);
+  chassis.turn(43.5);
   chassis.drive_min_volt = 3;
   chassis.drive_little_settle_time = 0;
-  chassis.drive_dist(-7, 45);
+  chassis.drive_dist(-7.75, 43.5);
   Holder.spin(fwd, 12, volt);
-  chassis.drive_dist(-2.75, 45);
-  wait(200, msec);
-  Cascade.spinFor(fwd, 700, deg, false);
+  chassis.drive_dist(-3, 43.5, 3, 3);
+  wait(300, msec);
+  Cascade.spinFor(fwd, 690, deg, false);
   chassis.turn_little_settle_time = 0;
   chassis.turn_kd = 0.001;
   chassis.turn_kp = 0.13;
-  chassis.turn(12.5);
+  chassis.turn(11);
   default_constants();
   chassis.drive_timeout = 3500;
   chassis.drive_little_settle_time = 0;
   chassis.drive_min_volt = 3;
-  chassis.drive_dist(-20, 12.5);
+  chassis.drive_dist(-21.25, 11);
   chassis.drive_timeout = 850;
-  chassis.drive_dist(-4, 12.5, 1, 1);
-  Cascade.setVelocity(70, pct);
-  Cascade.spinFor(fwd, -700, deg, false);
+  chassis.drive_dist(-4, 11, 2, 2);
+  Cascade.setVelocity(80, pct);
+  Cascade.spinFor(fwd, -690, deg, false);
   wait(150, msec);
   Cascade.setVelocity(100, pct);
   Holder.spin(fwd, -12, volt);
   wait(200, msec);
-
+  chassis.drive_dist(2);
 
 
   ////TOGGLE & PARK////
@@ -210,11 +214,13 @@ void Five_Pin_Near(){
   chassis.turn(185);
   chassis.drive_stop(coast);
   chassis.drive_dist(31.5, 185, 10, 12);
-  chassis.drive_timeout = 600;
-  chassis.drive_dist(5, 180);
+  chassis.drive_timeout = 750;
+  chassis.drive_dist(5.75, 180);
+  wait(50, msec);
   chassis.toggle_pos(240);
-  chassis.drive_dist(-10);
   chassis.drive_stop(coast);
+  chassis.drive_dist(-10);
+  
 
 }
 

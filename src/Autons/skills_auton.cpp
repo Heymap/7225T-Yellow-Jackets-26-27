@@ -1,9 +1,19 @@
 #include "vex.h"
 
+void motion_chain_constants(){
+  chassis.drive_little_settle_time = 0;
+  chassis.drive_min_volt = 3;
+  chassis.turn_little_settle_time = 0;
+  chassis.drive_max_volt = 10;
+  chassis.turn_max_volt = 10;
+  chassis.theta_max_volt = 10;
+}
+
 /**
  * This autonomous route has to potential score 88 points
  * 
  * 80 Points from stacking:
+ *  - 1 Preload
  *  - 2 Starting Pins & Cups
  *  - 5 Total Matchloads
  * 

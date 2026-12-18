@@ -1,5 +1,7 @@
 #include "vex.h"
 
+
+
 void Alt_Corner_Near(){
  
   ////INITIALIZING CODE////
