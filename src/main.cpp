@@ -59,9 +59,9 @@ void autonomous(void) {
   auton_started = true;
     switch(current_auton){
       case 0:
-      Skills();
+      //Skills();
       //Five_Pin_Near();
-      //Alt_Corner_Side();
+      Alt_Corner_Side();
         break;
       case 1:
       //Solo_Near_Forked();
@@ -79,11 +79,11 @@ int Toggle_Macro(){
      ToggleSensor.setLightPower(100, pct);
     while(Controller1.ButtonY.pressing() && ToggleSensor.isNearObject() == true){
       if(ToggleSensor.color() == vex::yellow)  chassis.toggle_pos(240);
-      else if(ToggleSensor.color() == vex::blue) chassis.toggle_pos(120);
+      else if(ToggleSensor.color() == vex::red) chassis.toggle_pos(120);
     }
     while(Controller1.ButtonB.pressing() && ToggleSensor.isNearObject() == true){
       if(ToggleSensor.color() == vex::yellow) chassis.toggle_pos(120);
-      else if(ToggleSensor.color() == vex::blue) chassis.toggle_pos(240);
+      else if(ToggleSensor.color() == vex::red) chassis.toggle_pos(240);
     }
     Toggle.stop(brake);
   }

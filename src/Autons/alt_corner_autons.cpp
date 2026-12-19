@@ -113,11 +113,11 @@ void Alt_Corner_Side(){
   wait(200, msec);
   Cascade.stop();
   Cascade.spinFor(fwd, -320, deg, false);
-  wait(300, msec);
+  wait(200, msec);
   Holder.spin(fwd, -12, volt);
   wait(150, msec);
   chassis.drive_timeout = 1100;
-  chassis.drive_dist(10, 180, 10, 12);
+  chassis.drive_dist(10, -135, 10, 12);
   default_constants();
 
   
@@ -128,17 +128,29 @@ void Alt_Corner_Side(){
   chassis.turn(-50);
 
   Holder.spin(fwd, 12, volt);
-  chassis.drive_dist(-20, -80, 3, 4);
+  chassis.drive_dist(-20, -80, 2, 3);
   wait(250, msec);
-  Cascade.spinFor(fwd, 400, deg, false);
-  chassis.drive_dist(-20, -90);
+  Cascade.spinFor(fwd, 700, deg, false);
+  chassis.drive_dist(-25, -90);
+  chassis.drive_dist(5, -90);
 
   chassis.turn(180);
   chassis.drive_timeout = 600;
   chassis.drive_dist(5);
+  chassis.drive_dist(-0.5);
 
+  chassis.toggle_settle_error = 5;
   chassis.toggle_pos(240);
+  chassis.turn(-117);
+  default_constants();
+  chassis.drive_dist(-20, -117, 6, 6);
+  Cascade.setVelocity(70, pct);
+  Cascade.spinFor(fwd, -700, deg, false);
+  wait(150, msec);
+  Cascade.setVelocity(100, pct);
+  Holder.spin(fwd, -12, volt);
+  wait(100, msec);
+  chassis.drive_stop(hold);
+  chassis.drive_dist(5);
 
-  Cascade.spinFor(fwd, -800, deg, false);
-  chassis.drive_dist(-5);
 }
